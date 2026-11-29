@@ -5,6 +5,7 @@ import com.bibbidi.wedding.auth.repository.RefreshSessionRepository;
 import com.bibbidi.wedding.auth.repository.SocialIdentityRepository;
 import com.bibbidi.wedding.auth.service.dto.IssuedSession;
 import com.bibbidi.wedding.auth.service.dto.UserAuthInfo;
+import com.bibbidi.wedding.checklist.service.ChecklistService;
 import com.bibbidi.wedding.common.exception.BusinessException;
 import com.bibbidi.wedding.common.exception.ClientError;
 import com.bibbidi.wedding.terms.service.TermsService;
@@ -23,6 +24,7 @@ public class LegacyAccountTransferService {
 
     private final PasswordEncoder passwordEncoder = Argon2PasswordEncoder.defaultsForSpringSecurity_v5_8();
     private final UserService userService;
+    private final ChecklistService checklistService;
     private final TermsService termsService;
     private final SocialIdentityRepository socialIdentityRepository;
     private final RefreshSessionRepository refreshSessionRepository;
@@ -30,12 +32,14 @@ public class LegacyAccountTransferService {
 
     public LegacyAccountTransferService(
             UserService userService,
+            ChecklistService checklistService,
             TermsService termsService,
             SocialIdentityRepository socialIdentityRepository,
             RefreshSessionRepository refreshSessionRepository,
             SessionIssueService sessionIssueService
     ) {
         this.userService = userService;
+        this.checklistService = checklistService;
         this.termsService = termsService;
         this.socialIdentityRepository = socialIdentityRepository;
         this.refreshSessionRepository = refreshSessionRepository;
@@ -56,6 +60,7 @@ public class LegacyAccountTransferService {
         userService.copyEmail(currentUserId, legacyAccount.userId());
         refreshSessionRepository.revokeAllOfUser(currentUserId, LocalDateTime.now());
         userService.removePassword(legacyAccount.userId());
+        checklistService.deleteByOwnerId(currentUserId);
         userService.delete(currentUserId);
 
         UserResult legacyUser = userService.findCurrentUserInfo(legacyAccount.userId());
