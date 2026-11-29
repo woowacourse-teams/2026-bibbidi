@@ -191,6 +191,11 @@ class ArchitectureConventionTest {
     }
 
     @ArchTest
+    static final ArchRule 사용자_패키지는_체크리스트에_의존하지_않는다 = noClasses()
+            .that().resideInAPackage("..user..")
+            .should().dependOnClassesThat().resideInAPackage("..checklist..");
+
+    @ArchTest
     static final ArchRule feature_패키지_사이에는_순환참조가_없다 = slices()
             .matching("com.bibbidi.wedding.(*)..")
             .should().beFreeOfCycles();

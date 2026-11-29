@@ -5,6 +5,7 @@ import com.bibbidi.wedding.auth.repository.RefreshSessionRepository;
 import com.bibbidi.wedding.auth.repository.SocialIdentityRepository;
 import com.bibbidi.wedding.auth.token.BibbidiTokenIssuer;
 import com.bibbidi.wedding.auth.token.BibbidiTokenParser;
+import com.bibbidi.wedding.checklist.service.ChecklistService;
 import com.bibbidi.wedding.common.exception.BusinessException;
 import com.bibbidi.wedding.common.exception.ClientError;
 import com.bibbidi.wedding.terms.service.TermsService;
@@ -25,6 +26,7 @@ public class WithdrawalService {
     private final RefreshSessionRepository refreshSessionRepository;
     private final TermsService termsService;
     private final UserService userService;
+    private final ChecklistService checklistService;
 
     public WithdrawalService(
             SocialLoginService socialLoginService,
@@ -33,7 +35,8 @@ public class WithdrawalService {
             SocialIdentityRepository socialIdentityRepository,
             RefreshSessionRepository refreshSessionRepository,
             TermsService termsService,
-            UserService userService
+            UserService userService,
+            ChecklistService checklistService
     ) {
         this.socialLoginService = socialLoginService;
         this.bibbidiTokenIssuer = bibbidiTokenIssuer;
@@ -42,6 +45,7 @@ public class WithdrawalService {
         this.refreshSessionRepository = refreshSessionRepository;
         this.termsService = termsService;
         this.userService = userService;
+        this.checklistService = checklistService;
     }
 
     public String issueDeleteGrantToken(
@@ -73,6 +77,7 @@ public class WithdrawalService {
         refreshSessionRepository.revokeAllOfUser(currentUserId, LocalDateTime.now());
         socialIdentityRepository.deleteByUserId(currentUserId);
         termsService.deleteAgreementsOf(currentUserId);
+        checklistService.deleteByOwnerId(currentUserId);
         userService.delete(currentUserId);
     }
 }
