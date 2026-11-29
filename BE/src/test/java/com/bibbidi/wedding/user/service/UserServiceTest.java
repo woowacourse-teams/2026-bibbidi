@@ -16,6 +16,7 @@ import com.bibbidi.wedding.user.domain.User;
 import com.bibbidi.wedding.user.domain.WeddingDate;
 import com.bibbidi.wedding.user.repository.UserRepository;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -76,6 +77,20 @@ class UserServiceTest {
         UserResult result = userService.activate(USER_ID);
 
         assertThat(result.status()).isEqualTo(UserStatus.ACTIVE);
+        then(userRepository).should(never()).update(any(User.class));
+    }
+
+    @Test
+    @DisplayName("이미 같은 약관에 동의한 활성 회원은 기존 동의 시각을 유지한다")
+    void shouldKeepExistingAgreementOfActiveUser() {
+        LocalDateTime agreedAt = LocalDateTime.of(2026, 11, 1, 12, 0);
+        given(userRepository.findById(USER_ID))
+                .willReturn(new User(USER_ID, "current", UserStatus.ACTIVE, UserRole.NORMAL, null, "v1", agreedAt));
+
+        UserResult result = userService.agreeToTerms(USER_ID, "v1");
+
+        assertThat(result.termsVersion()).isEqualTo("v1");
+        assertThat(result.termsAgreedAt()).isEqualTo(agreedAt);
         then(userRepository).should(never()).update(any(User.class));
     }
 
