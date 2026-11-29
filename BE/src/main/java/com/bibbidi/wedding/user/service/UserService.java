@@ -1,6 +1,5 @@
 package com.bibbidi.wedding.user.service;
 
-import com.bibbidi.wedding.checklist.service.ChecklistService;
 import com.bibbidi.wedding.user.domain.User;
 import com.bibbidi.wedding.user.domain.WeddingDate;
 import com.bibbidi.wedding.user.repository.UserRepository;
@@ -16,11 +15,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserService {
 
     private final UserRepository userRepository;
-    private final ChecklistService checklistService;
 
-    public UserService(UserRepository userRepository, ChecklistService checklistService) {
+    public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
-        this.checklistService = checklistService;
     }
 
     @Transactional
@@ -101,7 +98,6 @@ public class UserService {
 
     @Transactional
     public void delete(Long userId) {
-        checklistService.deleteByOwnerId(userId);
         userRepository.deleteById(userId);
     }
 

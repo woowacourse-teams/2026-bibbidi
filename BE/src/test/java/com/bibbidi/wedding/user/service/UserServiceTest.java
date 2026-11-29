@@ -6,10 +6,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
-import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 
-import com.bibbidi.wedding.checklist.service.ChecklistService;
 import com.bibbidi.wedding.common.domain.UserRole;
 import com.bibbidi.wedding.common.domain.UserStatus;
 import com.bibbidi.wedding.common.exception.BusinessException;
@@ -22,7 +20,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -34,14 +31,11 @@ class UserServiceTest {
     @Mock
     private UserRepository userRepository;
 
-    @Mock
-    private ChecklistService checklistService;
-
     private UserService userService;
 
     @BeforeEach
     void setUp() {
-        userService = new UserService(userRepository, checklistService);
+        userService = new UserService(userRepository);
     }
 
     @Test
@@ -149,12 +143,10 @@ class UserServiceTest {
     }
 
     @Test
-    @DisplayName("탈퇴하면 체크리스트를 먼저 지우고 사용자를 지운다")
-    void shouldDeleteChecklistBeforeUser() {
+    @DisplayName("사용자 정보를 삭제한다")
+    void shouldDeleteUser() {
         userService.delete(USER_ID);
 
-        InOrder inOrder = inOrder(checklistService, userRepository);
-        inOrder.verify(checklistService).deleteByOwnerId(USER_ID);
-        inOrder.verify(userRepository).deleteById(USER_ID);
+        then(userRepository).should().deleteById(USER_ID);
     }
 }
