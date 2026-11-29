@@ -10,6 +10,7 @@ import com.bibbidi.wedding.auth.token.BibbidiTokenIssuer;
 import com.bibbidi.wedding.common.exception.BusinessException;
 import com.bibbidi.wedding.common.exception.ClientError;
 import com.bibbidi.wedding.support.TestDatabaseLocks;
+import com.bibbidi.wedding.terms.service.TermsService;
 import com.bibbidi.wedding.user.service.UserResult;
 import com.bibbidi.wedding.user.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,6 +20,7 @@ import org.junit.jupiter.api.parallel.ResourceLock;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.jdbc.Sql;
 import org.springframework.transaction.annotation.Transactional;
 
 @SpringBootTest
@@ -41,6 +43,9 @@ class WithdrawalServiceIntegrationTest {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private TermsService termsService;
 
     private UserAuthInfo owner;
 
@@ -75,6 +80,18 @@ class WithdrawalServiceIntegrationTest {
                 .isInstanceOf(BusinessException.class)
                 .extracting(exception -> ((BusinessException) exception).clientError())
                 .isEqualTo(ClientError.USER_NOT_FOUND);
+    }
+
+    @Test
+    @Sql("/fixtures/terms-fixture.sql")
+    @DisplayName("탈퇴하면 회원의 약관 동의 내역을 삭제한다")
+    void shouldDeleteTermsAgreementsOnWithdrawal() {
+        termsService.agree(owner.userId(), "v1");
+        assertThat(termsService.findAgreedTermsIds(owner.userId())).isNotEmpty();
+
+        withdrawalService.withdraw(owner.userId(), bibbidiTokenIssuer.issueDeleteGrantToken(owner.userId()));
+
+        assertThat(termsService.findAgreedTermsIds(owner.userId())).isEmpty();
     }
 
     @Test
